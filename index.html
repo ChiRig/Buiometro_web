@@ -10,6 +10,15 @@
 <link rel="stylesheet" href="static/stile.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<script>
+  // Versione giorno o notte: quella scelta col pulsante, altrimenti in base al sole su Genova
+  (function () {
+    let tema = null;
+    try { tema = localStorage.getItem("tema"); } catch (e) {}
+    if (!tema) tema = SunCalc.getPosition(new Date(), 44.41, 8.93).altitude > 0 ? "giorno" : "notte";
+    document.documentElement.dataset.tema = tema;
+  })();
+</script>
 <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -49,8 +58,8 @@
 
     <section class="blocco">
       <h2>Meteo</h2>
-      <p class="nota">Le prossime 48 ore sopra la centralina. Le fasce scure sono le ore di buio,
-        in basso le nuvole basse, medie e alte: più sono chiare, più il cielo è coperto.</p>
+      <p class="nota">Le prossime 48 ore sopra la centralina. Le fasce ombreggiate sono le ore di buio.
+        In basso le nuvole basse, medie e alte: più il colore è intenso, più il cielo è coperto.</p>
       <div class="riquadro">
         <div class="meteo-ora">
           <img id="meteo-icona" src="static/icone/clear-night.svg" alt="">
@@ -73,6 +82,7 @@
 
     <section class="blocco">
       <h2>Dove sono le centraline</h2>
+      <p class="nota">Clicca su un punto per vedere i dati di quella centralina.</p>
       <div class="riquadro"><div id="mappa"></div></div>
     </section>
   </main>

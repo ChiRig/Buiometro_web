@@ -16,13 +16,14 @@ const PAGINE = [
   ["index.html", "Stanotte"],
   ["cielo.html", "Cosa vede il buiometro"],
   ["storico.html", "Storico"],
-  ["mappa-inquinamento.html", "Mappa dell'inquinamento luminoso"],
+  // ["mappa-inquinamento.html", "Mappa dell'inquinamento luminoso"],  // tolta dal menu per ora
 ];
 // -----------------------
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let stazioni = [];
 let stazione = null;
+let quandoCambia = null;  // funzione della pagina da richiamare quando cambia centralina o tema
 
 const ICONA_INSTAGRAM =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
@@ -40,7 +41,7 @@ function disegnaTestata() {
   document.getElementById("testata").innerHTML = `
     <div class="testata">
       <a class="marchio" href="index.html">Buiometri Astrobricchi</a>
-      <div class="social">${social}</div>
+      <div class="social">${social}<button class="tema" id="tema"></button></div>
     </div>
     <nav class="menu">${menu}</nav>`;
 
@@ -50,11 +51,31 @@ function disegnaTestata() {
        e misura la luminosità del cielo ogni cinque minuti, dal tramonto all'alba.
        Più alto è il numero, più il cielo è buio.</p>
     <div class="social">${social}</div>`;
+
+  aggiornaPulsanteTema();
+  document.getElementById("tema").addEventListener("click", () => {
+    const nuovo = document.documentElement.dataset.tema === "giorno" ? "notte" : "giorno";
+    document.documentElement.dataset.tema = nuovo;
+    try { localStorage.setItem("tema", nuovo); } catch (e) { /* niente */ }
+    aggiornaPulsanteTema();
+    if (quandoCambia && stazione) quandoCambia(stazione);  // ridisegna i grafici con i nuovi colori
+  });
+}
+
+function aggiornaPulsanteTema() {
+  const giorno = document.documentElement.dataset.tema === "giorno";
+  document.getElementById("tema").textContent = giorno ? "☾ Versione notte" : "☀ Versione giorno";
+}
+
+// Legge un colore dalle variabili di stile.css (cambia tra giorno e notte)
+function colore(nome) {
+  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
 }
 
 // Carica le centraline attive e disegna i pulsanti per sceglierle.
 // onCambio(stazione) viene chiamata ogni volta che si sceglie una centralina.
 async function avviaPagina(onCambio) {
+  quandoCambia = onCambio;
   disegnaTestata();
 
   const { data, error } = await sb
@@ -190,18 +211,18 @@ function layoutSQM() {
   const annotations = bortleZones.filter(([y0, y1]) => y1 - y0 >= 0.3).map(([y0, y1, classe]) => ({
     xref: "paper", x: 0.005, yref: "y", y: (Math.max(y0, 14) + Math.min(y1, 22)) / 2,
     text: classe, showarrow: false, xanchor: "left",
-    font: { family: "Nunito, sans-serif", size: 11, color: "#9ba6c3" },
+    font: { family: "Nunito, sans-serif", size: 11, color: colore("--nebbia") },
   }));
   return {
     paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-    font: { color: "#efe7d2", family: "Nunito, sans-serif", size: 13 },
+    font: { color: colore("--luna"), family: "Nunito, sans-serif", size: 13 },
     margin: { t: 10, r: 55, b: 40, l: 55 },
     shapes, annotations,
-    xaxis: { gridcolor: "#2f3d68", tickfont: { color: "#9ba6c3" } },
-    yaxis: { title: { text: "mag/arcsec²", font: { color: "#9ba6c3" } }, tickfont: { color: "#9ba6c3" },
-             gridcolor: "#2f3d68", range: [14, 22] },
-    yaxis2: { title: { text: "Altezza della Luna (°)", font: { color: "#9ba6c3" } },
-              tickfont: { color: "#9ba6c3" }, overlaying: "y", side: "right", range: [0, 90], showgrid: false },
+    xaxis: { gridcolor: colore("--linea"), tickfont: { color: colore("--nebbia") } },
+    yaxis: { title: { text: "mag/arcsec²", font: { color: colore("--nebbia") } }, tickfont: { color: colore("--nebbia") },
+             gridcolor: colore("--linea"), range: [14, 22] },
+    yaxis2: { title: { text: "Altezza della Luna (°)", font: { color: colore("--nebbia") } },
+              tickfont: { color: colore("--nebbia") }, overlaying: "y", side: "right", range: [0, 90], showgrid: false },
     legend: { orientation: "h", x: 0, y: 1.12 },
   };
 }
@@ -223,9 +244,9 @@ function tracceSQM(rows, st) {
 
   return [
     { x: xs, y: ys, type: "scatter", mode: "lines",
-      name: "Buio del cielo (SQM)", line: { color: "#f3cf6a", width: 2 } },
+      name: "Buio del cielo (SQM)", line: { color: colore("--stella"), width: 2 } },
     { x: rows.map(r => r.ts), y: luna, type: "scatter", mode: "lines", name: "Luna", yaxis: "y2",
-      line: { color: "#9ba6c3", width: 1, dash: "dot" } },
+      line: { color: colore("--nebbia"), width: 1, dash: "dot" } },
   ];
 }
 

@@ -10,6 +10,15 @@
 <link rel="stylesheet" href="static/stile.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<script>
+  // Versione giorno o notte: quella scelta col pulsante, altrimenti in base al sole su Genova
+  (function () {
+    let tema = null;
+    try { tema = localStorage.getItem("tema"); } catch (e) {}
+    if (!tema) tema = SunCalc.getPosition(new Date(), 44.41, 8.93).altitude > 0 ? "giorno" : "notte";
+    document.documentElement.dataset.tema = tema;
+  })();
+</script>
 <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
 </head>
 <body>

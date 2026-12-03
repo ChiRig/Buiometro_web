@@ -12,8 +12,25 @@
   --ulivo:    #a9c08a;  /* link e pulsanti attivi */
   --stella:   #f3cf6a;  /* evidenziazioni: il valore della notte */
 
+  --nuvole:  #dfe3ee;  /* nuvole nel meteogramma */
+  --ombra:   rgba(5, 8, 22, 0.45);  /* ore di buio nel meteogramma */
+
   --titoli: 'Zilla Slab', Georgia, serif;
   --testo:  'Nunito', system-ui, sans-serif;
+}
+
+/* Versione "giorno": stessi nomi, colori chiari.
+   Si attiva con il pulsante in alto (o da sola quando il sole è alto). */
+[data-tema="giorno"] {
+  --notte:    #eef3f8;  /* sfondo: cielo del mattino */
+  --notte-2:  #ffffff;
+  --linea:    #d2dbe7;
+  --luna:     #1b2540;  /* testo: inchiostro blu */
+  --nebbia:   #5c6886;
+  --ulivo:    #557335;
+  --stella:   #b07d12;
+  --nuvole:   #7d879c;
+  --ombra:    rgba(27, 37, 64, 0.08);
 }
 
 * { box-sizing: border-box; }
@@ -56,7 +73,16 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   text-decoration: none;
   letter-spacing: -0.01em;
 }
-.social { display: flex; gap: 16px; font-size: 15px; }
+.social { display: flex; gap: 16px; font-size: 15px; align-items: center; }
+.tema {
+  font: 600 14px var(--testo);
+  color: var(--luna);
+  background: transparent;
+  border: 1.5px solid var(--linea);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
 .social a { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .social svg { width: 17px; height: 17px; }
 
@@ -192,9 +218,13 @@ h2 { font-size: 27px; }
 .giudizio { margin: 10px 0 14px; font-weight: 700; }
 
 /* ---------- grafici e mappa ---------- */
-.grafico { width: 100%; }
 #mappa { height: 300px; border-radius: 10px; }
-.leaflet-container { background: var(--notte-2); font-family: var(--testo); }
+#mappa.leaflet-container { background: var(--notte-2); font-family: var(--testo); }
+/* nella versione notte la mappa diventa scura (colori invertiti) */
+:root:not([data-tema="giorno"]) .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.6);
+}
+.grafico { width: 100%; }
 
 .intervallo {
   display: flex;
@@ -214,6 +244,7 @@ h2 { font-size: 27px; }
   padding: 6px 8px;
   color-scheme: dark;
 }
+[data-tema="giorno"] .intervallo input { color-scheme: light; }
 .bottone {
   font: 700 15px var(--testo);
   color: var(--notte);

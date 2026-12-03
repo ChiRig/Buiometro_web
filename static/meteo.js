@@ -90,13 +90,13 @@ async function caricaMeteo(st) {
     const tr = SunCalc.getTimes(giorno, st.lat, st.lon).sunset;
     const al = SunCalc.getTimes(new Date(giorno.getTime() + 86400000), st.lat, st.lon).sunrise;
     shapes.push({ type: "rect", xref: "x", yref: "paper", x0: tr, x1: al, y0: 0, y1: 0.84,
-                  fillcolor: "rgba(5,8,22,0.45)", line: { width: 0 }, layer: "below" });
+                  fillcolor: colore("--ombra"), line: { width: 0 }, layer: "below" });
     const mezzanotte = new Date(giorno); mezzanotte.setHours(24, 0, 0, 0);
     if (mezzanotte > ora && mezzanotte < fine) {
       shapes.push({ type: "line", xref: "x", yref: "paper", x0: mezzanotte, x1: mezzanotte, y0: 0, y1: 1,
-                    line: { color: "#2f3d68", width: 1 } });
+                    line: { color: colore("--linea"), width: 1 } });
       annotations.push({ xref: "x", yref: "paper", x: mezzanotte, y: 0.84, xanchor: "left", yanchor: "top",
-                         showarrow: false, font: { size: 12, color: "#9ba6c3" },
+                         showarrow: false, font: { size: 12, color: colore("--nebbia") },
                          text: " " + mezzanotte.toLocaleDateString("it-IT", { weekday: "long", day: "numeric" }) });
     }
   }
@@ -118,14 +118,14 @@ async function caricaMeteo(st) {
       line: { color: "#f0a46b", width: 2.5, shape: "spline" }, hovertemplate: "%{y:.0f} °C<extra></extra>" },
     { x, y: ["basse", "medie", "alte"], type: "heatmap", yaxis: "y3", showscale: false,
       z: [val("cloud_cover_low"), val("cloud_cover_mid"), val("cloud_cover_high")],
-      zmin: 0, zmax: 100, colorscale: [[0, "rgba(28,40,73,0)"], [1, "#dfe3ee"]],
+      zmin: 0, zmax: 100, colorscale: [[0, "rgba(0,0,0,0)"], [1, colore("--nuvole")]],
       hovertemplate: "nuvole %{y}: %{z}%<extra></extra>" },
   ];
 
-  const asse = { tickfont: { color: "#9ba6c3", size: 12 }, gridcolor: "#2f3d68", zeroline: false };
+  const asse = { tickfont: { color: colore("--nebbia"), size: 12 }, gridcolor: colore("--linea"), zeroline: false };
   Plotly.newPlot("meteogramma", tracce, {
     paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-    font: { color: "#efe7d2", family: "Nunito, sans-serif", size: 12 },
+    font: { color: colore("--luna"), family: "Nunito, sans-serif", size: 12 },
     margin: { t: 6, r: 44, b: 30, l: 52 },
     showlegend: false, bargap: 0.25, shapes, annotations, images,
     xaxis: { ...asse, type: "date", tickformat: "%H", dtick: passo * 3600 * 1000, showgrid: false,

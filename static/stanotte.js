@@ -3,9 +3,6 @@
 //  tramonto, Luna, ultima misura, meteo, grafico e mappa.
 // ==================================================================
 
-let mappa = null;
-const segnaposti = {};
-
 // La scala va da 16 (città) a 22 (cielo perfetto) mag/arcsec²
 const SCALA_MIN = 16, SCALA_MAX = 22;
 
@@ -17,6 +14,35 @@ function quandoStazioneCambia(st) {
   caricaMeteo(st);
   graficoSQM("grafico-notti", st, new Date(Date.now() - 48 * 3600 * 1000).toISOString());
   aggiornaMappa(st);
+}
+
+// --- Mappa delle centraline (OpenStreetMap; di notte la scuriamo con lo stile) ---
+let mappa = null;
+const segnaposti = {};
+
+function aggiornaMappa(st) {
+  if (!mappa) {
+    mappa = L.map("mappa", { scrollWheelZoom: false });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(mappa);
+    const confini = [];
+    stazioni.forEach(s => {
+      const m = L.circleMarker([s.lat, s.lon], { radius: 10, weight: 3 }).addTo(mappa);
+      m.bindTooltip(s.name);
+      // clic sul punto = come premere il pulsante della centralina
+      m.on("click", () => document.querySelector(`#stazioni button[data-id="${s.id}"]`).click());
+      segnaposti[s.id] = m;
+      confini.push([s.lat, s.lon]);
+    });
+    mappa.fitBounds(confini, { padding: [50, 50], maxZoom: 11 });
+  }
+  Object.entries(segnaposti).forEach(([id, m]) => {
+    const scelta = id === st.id;
+    m.setStyle({ color: scelta ? "#d9a514" : "#557335",
+                 fillColor: scelta ? "#f3cf6a" : "#a9c08a", fillOpacity: scelta ? 0.95 : 0.7 });
+  });
 }
 
 // --- Media delle 3 ore più buie dell'ultima notte completa ---
@@ -123,31 +149,6 @@ async function ultimaMisura(st) {
   const giorno = t.toDateString() === new Date().toDateString() ? "oggi"
     : t.toLocaleDateString("it-IT", { day: "numeric", month: "long" });
   el.textContent = `${Number(data[0].sqm).toFixed(2)}, ${giorno} alle ${formatTime(t)}`;
-}
-
-function aggiornaMappa(st) {
-  if (!mappa) {
-    mappa = L.map("mappa", { scrollWheelZoom: false });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-    }).addTo(mappa);
-    const confini = [];
-    stazioni.forEach(s => {
-      const m = L.circleMarker([s.lat, s.lon], { radius: 9, weight: 2 }).addTo(mappa);
-      m.bindTooltip(s.name);
-      // clic sul punto = come premere il pulsante della centralina
-      m.on("click", () => document.querySelector(`#stazioni button[data-id="${s.id}"]`).click());
-      segnaposti[s.id] = m;
-      confini.push([s.lat, s.lon]);
-    });
-    mappa.fitBounds(confini, { padding: [40, 40], maxZoom: 11 });
-  }
-  Object.entries(segnaposti).forEach(([id, m]) => {
-    const scelta = id === st.id;
-    m.setStyle({ color: scelta ? "#f3cf6a" : "#a9c08a",
-                 fillColor: scelta ? "#f3cf6a" : "#a9c08a", fillOpacity: scelta ? 0.9 : 0.5 });
-  });
 }
 
 disegnaStelleScala();

@@ -260,7 +260,7 @@ function drawSky() {
   ctx.restore();
 
   // bordo dell'orizzonte
-  ctx.strokeStyle = "#2f3d68";
+  ctx.strokeStyle = colore("--linea");
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, 2 * Math.PI);
@@ -268,7 +268,7 @@ function drawSky() {
 
   // punti cardinali (solo a cielo intero)
   if (!cielo.zoom) {
-    ctx.fillStyle = "#9ba6c3";
+    ctx.fillStyle = colore("--nebbia");
     ctx.font = "600 13px Nunito, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
