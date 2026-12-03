@@ -15,6 +15,7 @@ const cielo = {
   bestSqm: null,         // miglior misura (cielo piu' buio) della notte
   zoom: false,           // false = tutto il cielo, true = solo attorno allo zenit
   hour: null,            // ora mostrata (numero, 17 = 17:00 ... 30 = 06:00 del giorno dopo)
+  orizzonte: null,       // profilo delle montagne: {passo, altezze} (da tools/make_orizzonte.py)
 };
 
 // Campo di vista dell'SQM-LU: sensibilita' dimezzata a ~10 gradi dallo zenit,
@@ -103,6 +104,13 @@ function setSkySqm(v) {
 // Chiamata quando si sceglie una centralina.
 async function updateSkyStation(station) {
   cielo.station = station;
+
+  // Profilo delle montagne, se e' stato calcolato per questa centralina
+  cielo.orizzonte = null;
+  try {
+    const r = await fetch(`static/orizzonte_${station.id}.json`);
+    if (r.ok) cielo.orizzonte = await r.json();
+  } catch (e) { /* nessun profilo: il cielo arriva fino all'orizzonte */ }
   document.getElementById("sky-station").textContent = station.name;
 
   // Miglior misura (SQM piu' alto) della notte in corso o della notte scorsa
@@ -119,6 +127,13 @@ async function updateSkyStation(station) {
     btn.disabled = true;
     if (cielo.stars) drawSky();
   }
+}
+
+// Altezza delle montagne (gradi) in una direzione; 0 se il profilo non c'e'
+function montagne(az) {
+  if (!cielo.orizzonte) return 0;
+  const { passo, altezze } = cielo.orizzonte;
+  return altezze[Math.round(az / passo) % altezze.length];
 }
 
 // Colore del fondo cielo: piu' chiaro se l'SQM e' basso (cielo inquinato).
@@ -205,7 +220,7 @@ function drawSky() {
   cielo.stars.forEach(([ra, dec, mag]) => {
     if (mag > nelm) return;
     const p = toAltAz(ra, dec, lst, lat);
-    if (p.alt <= 0) return;
+    if (p.alt <= montagne(p.az)) return;   // sotto l'orizzonte o dietro una montagna
     visible++;
     const q = project(p.alt, p.az);
     const rad = Math.max(0.6, (3.2 - 0.45 * mag) * magScale);
@@ -243,6 +258,32 @@ function drawSky() {
     ctx.fill();
     ctx.fillText(nome, q.x + rad + 4, q.y + 4);
   });
+
+  // --- montagne attorno alla centralina (coprono le stelle basse) ---
+  if (cielo.orizzonte && !cielo.zoom) {
+    const { passo, altezze } = cielo.orizzonte;
+    ctx.beginPath();
+    altezze.forEach((h, i) => {
+      const q = project(h, i * passo);
+      if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+    });
+    ctx.closePath();
+    // chiude la sagoma lungo il bordo del disegno (orizzonte a 0 gradi)
+    ctx.moveTo(cx + R, cy);
+    ctx.arc(cx, cy, R, 0, 2 * Math.PI, true);
+    ctx.fillStyle = "rgba(6, 9, 20, 0.92)";
+    ctx.fill("evenodd");
+    // linea del crinale, leggermente illuminata
+    ctx.beginPath();
+    altezze.forEach((h, i) => {
+      const q = project(h, i * passo);
+      if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+    });
+    ctx.closePath();
+    ctx.strokeStyle = "rgba(169, 192, 138, 0.7)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
 
   // --- campo di vista del buiometro ---
   ctx.strokeStyle = "#ff5a4f";
