@@ -46,10 +46,8 @@ function disegnaTestata() {
     <nav class="menu">${menu}</nav>`;
 
   document.getElementById("piede").innerHTML = `
-    <p>Una rete di buiometri in Liguria, curata da Astrobricchi e Media Montagna.
-       Ogni centralina usa un Sky Quality Meter Unihedron SQM-LU che guarda dritto in su
-       e misura la luminosità del cielo ogni cinque minuti, dal tramonto all'alba.
-       Più alto è il numero, più il cielo è buio.</p>
+    <p>Una rete di buiometri in Liguria, curata da Chiara Righi e Federico Ciprietti di Media Montagna.
+       Ogni centralina usa un Sky Quality Meter Unihedron SQM-LU.</p>
     <div class="social">${social}</div>`;
 
   aggiornaPulsanteTema();
@@ -64,7 +62,10 @@ function disegnaTestata() {
 
 function aggiornaPulsanteTema() {
   const giorno = document.documentElement.dataset.tema === "giorno";
-  document.getElementById("tema").textContent = giorno ? "☾ Versione notte" : "☀ Versione giorno";
+  const b = document.getElementById("tema");
+  b.textContent = giorno ? "☾" : "☀";
+  b.title = giorno ? "Passa alla versione notte" : "Passa alla versione giorno";
+  b.setAttribute("aria-label", b.title);
 }
 
 // Legge un colore dalle variabili di stile.css (cambia tra giorno e notte)

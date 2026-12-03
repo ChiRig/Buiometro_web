@@ -75,12 +75,13 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 .social { display: flex; gap: 16px; font-size: 15px; align-items: center; }
 .tema {
-  font: 600 14px var(--testo);
+  font: 18px/1 var(--testo);
   color: var(--luna);
   background: transparent;
   border: 1.5px solid var(--linea);
   border-radius: 999px;
-  padding: 4px 12px;
+  width: 36px;
+  height: 36px;
   cursor: pointer;
 }
 .social a { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
