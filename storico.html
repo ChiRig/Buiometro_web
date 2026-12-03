@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<title>Storico delle misure dei buiometri</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/stile.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+</head>
+<body>
+<div class="pagina">
+  <header id="testata"></header>
+
+  <main>
+    <div class="stazioni" id="stazioni"></div>
+    <p class="dove" id="dove"></p>
+
+    <h1>Storico delle misure</h1>
+    <p class="nota">Scegli le date e premi Mostra. Le misure ci sono solo di notte, dal tramonto all'alba.</p>
+
+    <div class="riquadro">
+      <div class="intervallo">
+        <label>Dal <input type="date" id="da"></label>
+        <label>al <input type="date" id="a"></label>
+        <button class="bottone" id="mostra">Mostra</button>
+        <span id="conteggio"></span>
+      </div>
+      <div class="grafico" id="grafico-storico" style="height:440px;"></div>
+    </div>
+  </main>
+
+  <footer class="piede" id="piede"></footer>
+</div>
+
+<script src="static/comune.js"></script>
+<script>
+  const oggi = new Date();
+  const settimanaFa = new Date(Date.now() - 7 * 86400000);
+  document.getElementById("a").value = oggi.toISOString().slice(0, 10);
+  document.getElementById("da").value = settimanaFa.toISOString().slice(0, 10);
+
+  async function mostraStorico() {
+    const da = document.getElementById("da").value;
+    const a = document.getElementById("a").value;
+    if (!da || !a || !stazione) return;
+    const righe = await graficoSQM("grafico-storico", stazione, da, a + "T23:59:59");
+    document.getElementById("conteggio").textContent = righe.length + " misure";
+  }
+
+  document.getElementById("mostra").addEventListener("click", mostraStorico);
+  avviaPagina(mostraStorico);
+</script>
+</body>
+</html>

@@ -1,9 +1,10 @@
-// =====================================================================
-//  Meteo della centralina selezionata, da Open-Meteo (gratuito, senza chiave).
-//  Mostra le condizioni attuali e la nuvolosita' prevista per stanotte.
-// =====================================================================
+// ==================================================================
+//  Meteo della centralina, da Open-Meteo (gratuito, senza chiave).
+//  Condizioni attuali + meteogramma delle prossime 48 ore:
+//  icone, temperatura, pioggia e nuvole basse/medie/alte.
+// ==================================================================
 
-const WEATHER_CODES = {
+const DESCRIZIONI = {
   0: "Sereno", 1: "Quasi sereno", 2: "Poco nuvoloso", 3: "Coperto",
   45: "Nebbia", 48: "Nebbia con brina",
   51: "Pioviggine debole", 53: "Pioviggine", 55: "Pioviggine intensa",
@@ -13,19 +14,33 @@ const WEATHER_CODES = {
   95: "Temporale", 96: "Temporale con grandine", 99: "Temporale con grandine",
 };
 
-// Giudizio sulla nottata in base alla nuvolosita' media (%)
-function nightVerdict(cloud) {
-  if (cloud < 20) return "Stanotte cielo sereno: ottima per osservare!";
-  if (cloud < 50) return "Stanotte qualche nuvola: si osserva a tratti.";
-  if (cloud < 80) return "Stanotte abbastanza nuvoloso.";
+// Nome del file dell'icona (cartella static/icone) dal codice meteo
+function icona(codice, giorno) {
+  const dn = giorno ? "day" : "night";
+  if (codice <= 1) return `clear-${dn}`;
+  if (codice === 2) return `partly-cloudy-${dn}`;
+  if (codice === 3) return "overcast";
+  if (codice === 45 || codice === 48) return "fog";
+  if (codice >= 51 && codice <= 57) return "drizzle";
+  if (codice >= 61 && codice <= 67) return "rain";
+  if (codice >= 80 && codice <= 82) return `partly-cloudy-${dn}-rain`;
+  if ((codice >= 71 && codice <= 77) || codice === 85 || codice === 86) return "snow";
+  if (codice >= 95) return "thunderstorms";
+  return "overcast";
+}
+
+function giudizioNotte(nuvole) {
+  if (nuvole < 20) return "Stanotte cielo sereno: ottima notte per osservare.";
+  if (nuvole < 50) return "Stanotte qualche nuvola: si osserva a tratti.";
+  if (nuvole < 80) return "Stanotte abbastanza nuvoloso.";
   return "Stanotte cielo coperto: il buiometro misurerà soprattutto nuvole illuminate.";
 }
 
-async function loadWeather(station) {
+async function caricaMeteo(st) {
   const url = "https://api.open-meteo.com/v1/forecast" +
-    `?latitude=${station.lat}&longitude=${station.lon}` +
-    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,cloud_cover,weather_code" +
-    "&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high" +
+    `?latitude=${st.lat}&longitude=${st.lon}` +
+    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day" +
+    "&hourly=temperature_2m,precipitation,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code,is_day" +
     "&timezone=UTC&forecast_days=3";
 
   let w;
@@ -33,64 +48,100 @@ async function loadWeather(station) {
     w = await fetch(url).then(r => r.json());
   } catch (e) {
     console.error(e);
-    document.getElementById("weather-verdict").textContent = "Meteo non disponibile al momento.";
+    document.getElementById("giudizio").textContent = "Il meteo non è disponibile in questo momento.";
     return;
   }
 
-  // --- condizioni attuali ---
+  // --- adesso ---
   const c = w.current;
-  document.getElementById("w-desc").textContent = WEATHER_CODES[c.weather_code] || "—";
-  document.getElementById("w-temp").textContent = c.temperature_2m.toFixed(1) + " °C";
-  document.getElementById("w-hum").textContent = c.relative_humidity_2m + " %";
-  document.getElementById("w-wind").textContent = Math.round(c.wind_speed_10m) + " km/h";
-  document.getElementById("w-cloud").textContent = c.cloud_cover + " %";
+  document.getElementById("meteo-icona").src = `static/icone/${icona(c.weather_code, c.is_day)}.svg`;
+  document.getElementById("meteo-icona").alt = DESCRIZIONI[c.weather_code] || "";
+  document.getElementById("meteo-temp").textContent = `${Math.round(c.temperature_2m)} °C`;
+  document.getElementById("meteo-descr").textContent =
+    `${DESCRIZIONI[c.weather_code] || ""}, vento ${Math.round(c.wind_speed_10m)} km/h, ` +
+    `umidità ${c.relative_humidity_2m}%`;
 
-  // --- stanotte: dal prossimo tramonto all'alba successiva ---
-  const now = new Date();
-  let sunset = SunCalc.getTimes(now, station.lat, station.lon).sunset;
-  let sunrise = SunCalc.getTimes(new Date(now.getTime() + 24 * 3600 * 1000), station.lat, station.lon).sunrise;
-  const todaySunrise = SunCalc.getTimes(now, station.lat, station.lon).sunrise;
-  if (now < todaySunrise) {          // siamo gia' nella notte, dopo mezzanotte
-    sunset = now;
-    sunrise = todaySunrise;
+  // --- prossime 48 ore ---
+  const h = w.hourly;
+  const ora = new Date();
+  ora.setMinutes(0, 0, 0);
+  const fine = new Date(ora.getTime() + 48 * 3600 * 1000);
+  const ore = [];
+  h.time.forEach((t, i) => {
+    const d = new Date(t + "Z");
+    if (d >= ora && d <= fine) ore.push({ d, i });
+  });
+  const x = ore.map(o => o.d);
+  const val = chiave => ore.map(o => h[chiave][o.i]);
+
+  // giudizio su stanotte (dal tramonto all'alba)
+  const f = finestraStanotte(st);
+  const notte = ore.filter(o => o.d >= f.inizio && o.d <= f.fine).map(o => h.cloud_cover[o.i]);
+  if (notte.length) {
+    document.getElementById("giudizio").textContent =
+      giudizioNotte(notte.reduce((a, b) => a + b, 0) / notte.length);
   }
 
-  const times = w.hourly.time.map(t => new Date(t + "Z"));
-  const night = [];
-  times.forEach((t, i) => {
-    if (t >= new Date(sunset.getTime() - 3600 * 1000) && t <= sunrise) {
-      night.push({
-        t,
-        total: w.hourly.cloud_cover[i],
-        low: w.hourly.cloud_cover_low[i],
-        mid: w.hourly.cloud_cover_mid[i],
-        high: w.hourly.cloud_cover_high[i],
-      });
+  // ombreggiatura delle ore di buio e righe di mezzanotte
+  const shapes = [];
+  const annotations = [];
+  for (let g = -1; g <= 2; g++) {
+    const giorno = new Date(ora.getTime() + g * 86400000);
+    const tr = SunCalc.getTimes(giorno, st.lat, st.lon).sunset;
+    const al = SunCalc.getTimes(new Date(giorno.getTime() + 86400000), st.lat, st.lon).sunrise;
+    shapes.push({ type: "rect", xref: "x", yref: "paper", x0: tr, x1: al, y0: 0, y1: 0.84,
+                  fillcolor: "rgba(5,8,22,0.45)", line: { width: 0 }, layer: "below" });
+    const mezzanotte = new Date(giorno); mezzanotte.setHours(24, 0, 0, 0);
+    if (mezzanotte > ora && mezzanotte < fine) {
+      shapes.push({ type: "line", xref: "x", yref: "paper", x0: mezzanotte, x1: mezzanotte, y0: 0, y1: 1,
+                    line: { color: "#2f3d68", width: 1 } });
+      annotations.push({ xref: "x", yref: "paper", x: mezzanotte, y: 0.84, xanchor: "left", yanchor: "top",
+                         showarrow: false, font: { size: 12, color: "#9ba6c3" },
+                         text: " " + mezzanotte.toLocaleDateString("it-IT", { weekday: "long", day: "numeric" }) });
     }
-  });
+  }
 
-  if (!night.length) return;
-  const mean = night.reduce((s, r) => s + r.total, 0) / night.length;
-  document.getElementById("weather-verdict").textContent = nightVerdict(mean);
+  // su schermi stretti un'icona e un'etichetta ogni 6 ore invece che ogni 3
+  const passo = document.getElementById("meteogramma").clientWidth < 600 ? 6 : 3;
 
-  const line = (key, name, color, dash) => ({
-    x: night.map(r => r.t), y: night.map(r => r[key]),
-    type: "scatter", mode: "lines", name, line: { color, width: 1.5, dash },
-  });
+  // icone in cima al grafico
+  const images = ore.filter((o, k) => k % passo === 0).map(o => ({
+    source: `static/icone/${icona(h.weather_code[o.i], h.is_day[o.i])}.svg`,
+    xref: "x", yref: "paper", x: o.d, y: 1.0, sizex: passo * 3600 * 1000, sizey: 0.16,
+    xanchor: "center", yanchor: "top", layer: "above",
+  }));
 
-  Plotly.newPlot("chart-clouds", [
-    { x: night.map(r => r.t), y: night.map(r => r.total), type: "bar",
-      name: "Nuvolosità totale", marker: { color: "rgba(28,63,168,0.55)" } },
-    line("low", "basse", "#697386", "dot"),
-    line("mid", "medie", "#8a94a8", "dash"),
-    line("high", "alte", "#b5bccb", "solid"),
-  ], {
-    paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff",
-    font: { color: "#172033", family: "Inter, sans-serif", size: 11 },
-    margin: { t: 10, r: 20, b: 35, l: 45 },
-    xaxis: { tickformat: "%H:%M", gridcolor: "#e8ecf2" },
-    yaxis: { title: "Nuvole (%)", range: [0, 100], gridcolor: "#e8ecf2" },
-    legend: { orientation: "h", x: 0, y: 1.15 },
-    bargap: 0.15,
-  }, { displayModeBar: false, responsive: true });
+  const tracce = [
+    { x, y: val("precipitation"), type: "bar", name: "Pioggia (mm)", yaxis: "y2",
+      marker: { color: "rgba(111,168,220,0.8)" }, hovertemplate: "%{y} mm<extra></extra>" },
+    { x, y: val("temperature_2m"), type: "scatter", mode: "lines", name: "Temperatura",
+      line: { color: "#f0a46b", width: 2.5, shape: "spline" }, hovertemplate: "%{y:.0f} °C<extra></extra>" },
+    { x, y: ["basse", "medie", "alte"], type: "heatmap", yaxis: "y3", showscale: false,
+      z: [val("cloud_cover_low"), val("cloud_cover_mid"), val("cloud_cover_high")],
+      zmin: 0, zmax: 100, colorscale: [[0, "rgba(28,40,73,0)"], [1, "#dfe3ee"]],
+      hovertemplate: "nuvole %{y}: %{z}%<extra></extra>" },
+  ];
+
+  const asse = { tickfont: { color: "#9ba6c3", size: 12 }, gridcolor: "#2f3d68", zeroline: false };
+  Plotly.newPlot("meteogramma", tracce, {
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    font: { color: "#efe7d2", family: "Nunito, sans-serif", size: 12 },
+    margin: { t: 6, r: 44, b: 30, l: 52 },
+    showlegend: false, bargap: 0.25, shapes, annotations, images,
+    xaxis: { ...asse, type: "date", tickformat: "%H", dtick: passo * 3600 * 1000, showgrid: false,
+             range: [ora, fine], anchor: "y3" },
+    yaxis: { ...asse, domain: [0.30, 0.84], ticksuffix: "°" },
+    yaxis2: { ...asse, domain: [0.30, 0.84], overlaying: "y", side: "right", showgrid: false,
+              rangemode: "tozero", ticksuffix: " mm" },
+    yaxis3: { ...asse, domain: [0, 0.24], showgrid: false },
+  }, plotConfig);
+}
+
+// Stanotte: dal prossimo tramonto (o da adesso, se è già buio) all'alba successiva
+function finestraStanotte(st) {
+  const ora = new Date();
+  const oggi = SunCalc.getTimes(ora, st.lat, st.lon);
+  const domani = SunCalc.getTimes(new Date(ora.getTime() + 86400000), st.lat, st.lon);
+  if (ora < oggi.sunrise) return { inizio: ora, fine: oggi.sunrise };
+  return { inizio: oggi.sunset, fine: domani.sunrise };
 }

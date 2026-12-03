@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<title>Cosa vede il buiometro</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/stile.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+</head>
+<body>
+<div class="pagina">
+  <header id="testata"></header>
+
+  <main>
+    <div class="stazioni" id="stazioni"></div>
+    <p class="dove" id="dove"></p>
+
+    <h1>Cosa vede il buiometro</h1>
+    <p class="nota">Il cielo sopra <strong id="sky-station">la centralina</strong>.
+      Il buiometro guarda dritto in su e misura la luce che arriva dal cerchio rosso.
+      Sposta i cursori per cambiare l'ora e la qualità del cielo.</p>
+
+    <div class="riquadro cielo">
+      <div><canvas id="sky-canvas"></canvas></div>
+      <div class="comandi">
+        <label for="sky-hour">Ora di stanotte</label>
+        <span class="grande" id="sky-hour-label">–</span>
+        <input type="range" id="sky-hour" min="17" max="30" step="0.25" value="21">
+
+        <label for="sky-sqm">Qualità del cielo (SQM)</label>
+        <span class="grande" id="sky-sqm-label">–</span>
+        <input type="range" id="sky-sqm" min="16.5" max="22" step="0.1" value="20">
+        <div class="preset">
+          <button class="bottone-chiaro" data-sqm="best" id="sky-best-btn" disabled>Il buio migliore della notte</button>
+          <button class="bottone-chiaro" data-sqm="17.5">Centro città</button>
+          <button class="bottone-chiaro" data-sqm="20.5">Collina</button>
+          <button class="bottone-chiaro" data-sqm="22">Cielo perfetto</button>
+        </div>
+
+        <p class="riassunto" id="sky-summary"></p>
+        <button class="bottone" id="sky-zoom">Ingrandisci il campo del buiometro</button>
+
+        <p class="legenda">
+          Il <span class="rosso">cerchio rosso</span> è il campo di vista del buiometro, largo circa 20°.
+          Il cerchio tratteggiato è il bordo, dove il sensore è già quasi cieco.
+          Nord in alto, Est a sinistra: è il cielo come lo vedi sdraiato a guardare in su.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="piede" id="piede"></footer>
+</div>
+
+<script src="static/comune.js"></script>
+<script src="static/cielo.js"></script>
+<script>
+  avviaPagina(updateSkyStation);
+</script>
+</body>
+</html>

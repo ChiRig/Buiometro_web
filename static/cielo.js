@@ -12,7 +12,7 @@ const cielo = {
   constellations: null,  // [{abbr, name, lines: [[ra1, dec1, ra2, dec2], ...]}, ...]
   station: null,
   sqm: 20.0,             // valore SQM usato per decidere quante stelle si vedono
-  lastSqm: null,         // ultima misura della centralina (se c'e')
+  bestSqm: null,         // miglior misura (cielo piu' buio) della notte
   zoom: false,           // false = tutto il cielo, true = solo attorno allo zenit
   hour: null,            // ora mostrata (numero, 17 = 17:00 ... 30 = 06:00 del giorno dopo)
 };
@@ -77,7 +77,7 @@ async function initSky() {
 
   document.querySelectorAll("[data-sqm]").forEach(btn => {
     btn.addEventListener("click", () => {
-      const v = btn.dataset.sqm === "last" ? cielo.lastSqm : Number(btn.dataset.sqm);
+      const v = btn.dataset.sqm === "best" ? cielo.bestSqm : Number(btn.dataset.sqm);
       if (v == null) return;
       setSkySqm(v);
     });
@@ -100,31 +100,23 @@ function setSkySqm(v) {
   drawSky();
 }
 
-// Chiamata quando si seleziona una centralina sulla mappa.
-async function updateSkyStation(station, sb) {
+// Chiamata quando si sceglie una centralina.
+async function updateSkyStation(station) {
   cielo.station = station;
   document.getElementById("sky-station").textContent = station.name;
 
-  // Ultima misura notturna delle ultime 24 ore (le misure ci sono solo di notte)
-  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const { data } = await sb
-    .from("readings")
-    .select("ts, sqm")
-    .eq("station_id", station.id)
-    .gte("ts", since)
-    .order("ts", { ascending: false })
-    .limit(1);
-
-  const lastBtn = document.getElementById("sky-last-btn");
-  if (data && data.length && Number.isFinite(Number(data[0].sqm))) {
-    cielo.lastSqm = Number(data[0].sqm);
-    lastBtn.textContent = `Ultima misura (${cielo.lastSqm.toFixed(1)})`;
-    lastBtn.disabled = false;
-    setSkySqm(cielo.lastSqm);
+  // Miglior misura (SQM piu' alto) della notte in corso o della notte scorsa
+  const best = await miglioreMisura(station);
+  const btn = document.getElementById("sky-best-btn");
+  if (best) {
+    cielo.bestSqm = best.sqm;
+    btn.textContent = `Il buio migliore ${best.inCorso ? "di stanotte" : "della notte scorsa"} (${best.sqm.toFixed(1)})`;
+    btn.disabled = false;
+    setSkySqm(best.sqm);
   } else {
-    cielo.lastSqm = null;
-    lastBtn.textContent = "Ultima misura (nessun dato)";
-    lastBtn.disabled = true;
+    cielo.bestSqm = null;
+    btn.textContent = "Il buio migliore della notte (nessuna misura)";
+    btn.disabled = true;
     if (cielo.stars) drawSky();
   }
 }
@@ -224,7 +216,7 @@ function drawSky() {
 
   // --- nomi delle costellazioni ---
   ctx.fillStyle = "rgba(170,200,255,0.75)";
-  ctx.font = (cielo.zoom ? "13px" : "11px") + " Inter, sans-serif";
+  ctx.font = (cielo.zoom ? "13px" : "11px") + " Nunito, sans-serif";
   ctx.textAlign = "center";
   labels.forEach(l => ctx.fillText(l.name, l.x, l.y));
 
@@ -238,7 +230,7 @@ function drawSky() {
     ["Saturn", "Saturno", "#f0e3b0", 3.5],
     ["Mercury", "Mercurio", "#d7d7d7", 3],
   ];
-  ctx.font = "12px Inter, sans-serif";
+  ctx.font = "12px Nunito, sans-serif";
   ctx.textAlign = "left";
   bodies.forEach(([body, nome, color, rad]) => {
     const eq = Astronomy.Equator(body, date, observer, true, true);
@@ -268,7 +260,7 @@ function drawSky() {
   ctx.restore();
 
   // bordo dell'orizzonte
-  ctx.strokeStyle = "#9aa3b5";
+  ctx.strokeStyle = "#2f3d68";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, 2 * Math.PI);
@@ -276,8 +268,8 @@ function drawSky() {
 
   // punti cardinali (solo a cielo intero)
   if (!cielo.zoom) {
-    ctx.fillStyle = "#697386";
-    ctx.font = "600 13px Inter, sans-serif";
+    ctx.fillStyle = "#9ba6c3";
+    ctx.font = "600 13px Nunito, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("N", cx, cy - R - 11);
