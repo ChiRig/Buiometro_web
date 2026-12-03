@@ -14,6 +14,7 @@
 <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 
 <style>
   :root {
@@ -252,6 +253,60 @@
     from { opacity: 0; transform: translateY(7px); }
     to { opacity: 1; transform: translateY(0); }
   }
+
+  /* --- Meteo --- */
+  .weather-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .weather-verdict {
+    font-weight: 600;
+    margin: 4px 0 10px;
+  }
+
+  /* --- Cosa vede il buiometro --- */
+  .sky-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 640px) minmax(220px, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .sky-canvas-box { width: 100%; }
+  #sky-canvas { display: block; margin: 0 auto; }
+  .sky-controls label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 14px 0 4px;
+  }
+  .sky-controls input[type="range"] { width: 100%; }
+  .sky-controls .big {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .sky-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .sky-buttons button, #sky-zoom {
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font: 500 13px Inter, sans-serif;
+    cursor: pointer;
+  }
+  .sky-buttons button:disabled { opacity: 0.5; cursor: default; }
+  #sky-zoom { margin-top: 16px; width: 100%; }
+  .sky-summary { margin-top: 16px; line-height: 1.5; }
+  .sky-legend { margin-top: 14px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .sky-legend .fov { color: #ff5a4f; font-weight: 600; }
+
+  @media (max-width: 760px) {
+    .weather-grid { grid-template-columns: repeat(2, 1fr); }
+    .sky-layout { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 
@@ -307,6 +362,57 @@
   </div>
 
   <section>
+    <h2>Meteo</h2>
+    <div class="section-note">Condizioni attuali e nuvolosità prevista per stanotte sopra la centralina (dati Open-Meteo).</div>
+    <div class="weather-grid">
+      <div class="info-card"><div class="info-label">Adesso</div><div class="info-value" id="w-desc">—</div></div>
+      <div class="info-card"><div class="info-label">Temperatura</div><div class="info-value" id="w-temp">—</div></div>
+      <div class="info-card"><div class="info-label">Umidità</div><div class="info-value" id="w-hum">—</div></div>
+      <div class="info-card"><div class="info-label">Vento</div><div class="info-value" id="w-wind">—</div></div>
+      <div class="info-card"><div class="info-label">Nuvole</div><div class="info-value" id="w-cloud">—</div></div>
+    </div>
+    <div class="weather-verdict" id="weather-verdict"></div>
+    <div class="panel"><div id="chart-clouds" style="height:260px;"></div></div>
+  </section>
+
+  <section>
+    <h2>Cosa vede il buiometro</h2>
+    <div class="section-note">
+      Il cielo sopra <strong id="sky-station">—</strong>. Il buiometro guarda dritto in su:
+      misura la luce che arriva dal cerchio rosso.
+    </div>
+    <div class="panel">
+      <div class="sky-layout">
+        <div class="sky-canvas-box"><canvas id="sky-canvas"></canvas></div>
+        <div class="sky-controls">
+          <label>Ora di stanotte: <span class="big" id="sky-hour-label">—</span></label>
+          <input type="range" id="sky-hour" min="17" max="30" step="0.25" value="21">
+
+          <label>Qualità del cielo (SQM): <span class="big" id="sky-sqm-label">—</span></label>
+          <input type="range" id="sky-sqm" min="16.5" max="22" step="0.1" value="20">
+          <div class="sky-buttons">
+            <button data-sqm="last" id="sky-last-btn" disabled>Ultima misura</button>
+            <button data-sqm="17.5">Centro città</button>
+            <button data-sqm="20.5">Collina</button>
+            <button data-sqm="22">Cielo perfetto</button>
+          </div>
+
+          <div class="sky-summary" id="sky-summary"></div>
+          <button id="sky-zoom">Ingrandisci il campo del buiometro</button>
+
+          <div class="sky-legend">
+            <span class="fov">Cerchio rosso</span>: il campo di vista del buiometro
+            (circa 20° di diametro). Il <span class="fov">cerchio tratteggiato</span> è il bordo,
+            dove il sensore è già quasi cieco.<br>
+            Nord in alto, Est a sinistra: è il cielo come lo vedi sdraiato a guardare in su.
+            Più il cielo è inquinato dalla luce, meno stelle restano visibili.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
     <h2>Ultime due notti</h2>
     <div class="section-note">Andamento della luminosità del cielo, aggiornato ad ogni lettura del buiometro.</div>
     <div class="panel"><div id="chart-recent" style="height:420px;"></div></div>
@@ -333,6 +439,8 @@
 
 </div>
 
+<script src="static/meteo.js"></script>
+<script src="static/cielo.js"></script>
 <script>
   // --- CONFIGURAZIONE ---
   const SUPABASE_URL = "https://vwqrpwijdxynbdnpgonh.supabase.co";
@@ -492,7 +600,8 @@
 
     const { data: stations, error } = await sb
       .from("stations")
-      .select("id, name, lat, lon, elevation_m, active, decommissioned_on");
+      .select("id, name, lat, lon, elevation_m, active, decommissioned_on")
+      .eq("active", true);
 
     if (error || !stations || !stations.length) {
       console.error(error);
@@ -548,6 +657,8 @@
     updateAstronomy(station);
     loadNightAverage(station);
     loadRecent(station);
+    loadWeather(station);
+    updateSkyStation(station, sb);
 
     const today = new Date();
     const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000);
