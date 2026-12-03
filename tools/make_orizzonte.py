@@ -31,8 +31,9 @@ STAZIONI = [
 
 ALTEZZA_SENSORE = 3       # metri del buiometro sopra il terreno
 RAGGIO = 80000            # fino a quanti metri guardare
-PASSO_AZIMUT = 1          # gradi tra una direzione e la successiva
-PASSO_DISTANZA = 45       # metri tra un punto e il successivo lungo ogni direzione
+PASSO_AZIMUT = 0.5        # gradi tra una direzione e la successiva
+PASSO_DISTANZA = 30       # metri tra un punto e il successivo lungo ogni direzione
+LISCIATURA = 3            # media mobile su 3 direzioni vicine per togliere i gradini (1 = niente)
 
 R_TERRA = 6371000.0
 K_RIFRAZIONE = 0.13
@@ -78,13 +79,19 @@ for sid, lat0, lon0 in STAZIONI:
         d.close()
 
     def quota(lat, lon):
-        """Quota del terreno nei punti (lat, lon); 0 fuori dalle tessere (mare)."""
+        """Quota del terreno nei punti (lat, lon), interpolata tra i 4 pixel vicini.
+        0 fuori dalle tessere (mare)."""
         col, riga = ~trasf * (lon, lat)
-        riga = np.floor(riga).astype(int)
-        col = np.floor(col).astype(int)
-        dentro = (riga >= 0) & (riga < dem.shape[0]) & (col >= 0) & (col < dem.shape[1])
-        q = np.zeros(np.shape(lat))
-        q[dentro] = dem[riga[dentro], col[dentro]]
+        c = np.asarray(col) - 0.5            # centro del pixel
+        r = np.asarray(riga) - 0.5
+        c0 = np.clip(np.floor(c).astype(int), 0, dem.shape[1] - 2)
+        r0 = np.clip(np.floor(r).astype(int), 0, dem.shape[0] - 2)
+        fc = np.clip(c - c0, 0, 1)
+        fr = np.clip(r - r0, 0, 1)
+        q = (dem[r0, c0] * (1 - fc) * (1 - fr) + dem[r0, c0 + 1] * fc * (1 - fr)
+             + dem[r0 + 1, c0] * (1 - fc) * fr + dem[r0 + 1, c0 + 1] * fc * fr)
+        fuori = (c < 0) | (c > dem.shape[1] - 1) | (r < 0) | (r > dem.shape[0] - 1)
+        q = np.where(fuori, 0, q)
         return np.maximum(q, 0)
 
     quota_occhio = float(quota(np.array([lat0]), np.array([lon0]))[0]) + ALTEZZA_SENSORE
@@ -105,10 +112,14 @@ for sid, lat0, lon0 in STAZIONI:
     abbassamento = D ** 2 * (1 - K_RIFRAZIONE) / (2 * R_TERRA)   # curvatura - rifrazione
     angoli = np.degrees(np.arctan2(h - quota_occhio - abbassamento, D))
     profilo = np.clip(angoli.max(axis=1), 0, None)
+    if LISCIATURA > 1:   # media mobile circolare (il profilo fa il giro completo)
+        n = LISCIATURA // 2
+        esteso = np.concatenate([profilo[-n:], profilo, profilo[:n]])
+        profilo = np.convolve(esteso, np.ones(LISCIATURA) / LISCIATURA, mode="valid")
 
     with open(f"static/orizzonte_{sid}.json", "w") as f:
         json.dump({"passo": PASSO_AZIMUT, "altezze": [round(float(x), 2) for x in profilo]}, f)
 
     i = int(profilo.argmax())
-    print(f"  fatto: montagna piu' alta a {profilo[i]:.1f} gradi, in direzione {azimut[i]} gradi "
+    print(f"  fatto: montagna piu' alta a {profilo[i]:.1f} gradi, in direzione {azimut[i]:.1f} gradi "
           f"(a {distanze[angoli[i].argmax()] / 1000:.1f} km)")
