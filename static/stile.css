@@ -78,6 +78,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 /* il simbolo del buiometro: un anello sottile lo stacca dallo sfondo scuro */
 .marchio img { border-radius: 50%; box-shadow: 0 0 0 2px var(--linea); }
+@media (max-width: 760px) { .marchio img { width: 56px; height: 56px; } }
 .social { display: flex; gap: 16px; font-size: 15px; align-items: center; }
 .tema {
   font: 18px/1 var(--testo);
