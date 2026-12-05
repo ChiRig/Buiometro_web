@@ -4,7 +4,11 @@
 // ==================================================================
 
 // --- CONFIGURAZIONE ---
-const SUPABASE_URL = "https://vwqrpwijdxynbdnpgonh.supabase.co";
+// Sul sito pubblicato i dati passano da astrobricchi.it/dati (vedi vercel.json),
+// così le reti che bloccano supabase.co funzionano lo stesso. In prova sul Mac si va diretti.
+const IN_PROVA = ["localhost", "127.0.0.1"].includes(location.hostname);
+const SUPABASE_URL = IN_PROVA ? "https://vwqrpwijdxynbdnpgonh.supabase.co" : location.origin + "/dati";
+const METEO_URL = IN_PROVA ? "https://api.open-meteo.com" : location.origin + "/meteo";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ3cXJwd2lqZHh5bmJkbnBnb25oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzM3ODEsImV4cCI6MjEwMzMwOTc4MX0.ITL7a8eud3EWwwHPjTr7JmosFjLJMGYrFRjRiL-Mi7E";
 
 const SOCIAL = [
@@ -48,7 +52,7 @@ function disegnaTestata() {
   document.getElementById("piede").innerHTML = `
     <p>Una rete di buiometri in Liguria, curata da Chiara Righi e Federico Ciprietti di Media Montagna.
        Ogni centralina usa un Sky Quality Meter Unihedron SQM-LU.</p>
-    <div class="social">${social}</div>`;
+    <div class="social">${social}<a href="privacy.html">Privacy</a></div>`;
 
   aggiornaPulsanteTema();
   document.getElementById("tema").addEventListener("click", () => {

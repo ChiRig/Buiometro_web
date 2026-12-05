@@ -1,0 +1,3 @@
+Librerie ospitate sul sito invece che da siti esterni (privacy e reti filtrate).
+supabase-js 2.120.0 (MIT) - suncalc 1.9.0 (BSD-2) - plotly.js 2.32.0 (MIT)
+leaflet 1.9.4 (BSD-2) - astronomy-engine 2.1.19 (MIT)

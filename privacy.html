@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<title>Privacy: Buiometri Astrobricchi</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="static/apple-touch-icon.png">
+<link rel="stylesheet" href="static/font/font.css">
+<link rel="stylesheet" href="static/stile.css">
+<script src="static/lib/supabase.js"></script>
+<script src="static/lib/suncalc.js"></script>
+<script>
+  (function () {
+    let tema = null;
+    try { tema = localStorage.getItem("tema"); } catch (e) {}
+    if (!tema) tema = SunCalc.getPosition(new Date(), 44.41, 8.93).altitude > 0 ? "giorno" : "notte";
+    document.documentElement.dataset.tema = tema;
+  })();
+</script>
+</head>
+<body>
+<div class="pagina">
+  <header id="testata"></header>
+
+  <main class="testo-lungo">
+    <h1>Privacy</h1>
+    <p class="nota">Ultimo aggiornamento: [DATA]</p>
+
+    <h2>Chi gestisce il sito</h2>
+    <p>Il sito astrobricchi.it è gestito da [NOME E COGNOME], [EMAIL DI CONTATTO].
+      Per qualsiasi domanda sui tuoi dati puoi scrivere a questo indirizzo.</p>
+
+    <h2>Niente pubblicità, niente profilazione</h2>
+    <p>Il sito non mostra pubblicità, non usa cookie di profilazione né strumenti di statistica
+      e non vende o cede dati a nessuno. Per questo non trovi il banner dei cookie.</p>
+
+    <h2>Cosa resta sul tuo dispositivo</h2>
+    <p>Il sito salva nel tuo browser (localStorage) solo due preferenze, quando le scegli tu:
+      la centralina selezionata e la versione giorno o notte. Servono a mostrarti il sito come lo hai
+      lasciato, restano sul tuo dispositivo e puoi cancellarle dalle impostazioni del browser.</p>
+
+    <h2>Quali dati passano dai servizi che usiamo</h2>
+    <p>Come ogni sito, quando apri una pagina il tuo browser comunica il tuo indirizzo IP e alcune
+      informazioni tecniche (tipo di browser, ora della visita) ai servizi che consegnano il sito:</p>
+    <ul>
+      <li><strong>Vercel</strong>, che ospita il sito e conserva per un periodo limitato i registri tecnici
+        delle visite, per il funzionamento e la sicurezza del servizio.</li>
+      <li><strong>Supabase</strong>, il database dove sono salvate le misure dei buiometri. Le richieste passano
+        dal nostro dominio: Supabase non riceve il tuo indirizzo IP direttamente.</li>
+      <li><strong>Open-Meteo</strong>, che fornisce le previsioni meteo. Anche queste richieste passano dal nostro dominio.</li>
+      <li><strong>OpenStreetMap</strong>, che fornisce le immagini della mappa delle centraline nella pagina Stanotte:
+        per caricarle il tuo browser si collega direttamente ai server di OpenStreetMap.</li>
+      <li><strong>Instagram</strong>: i link ai nostri profili portano su Instagram solo se ci clicchi.</li>
+    </ul>
+    <p>Font e librerie del sito sono ospitati direttamente su astrobricchi.it, senza collegamenti a Google o ad altri servizi.</p>
+
+    <h2>Le misure dei buiometri</h2>
+    <p>Le centraline misurano solo la luminosità del cielo e la temperatura del sensore.
+      Non raccolgono immagini né dati sulle persone.</p>
+
+    <h2>I tuoi diritti</h2>
+    <p>Puoi chiedere in qualsiasi momento quali dati ti riguardano, chiederne la cancellazione o opporti al loro uso
+      scrivendo all'indirizzo indicato sopra. Hai anche il diritto di presentare reclamo al
+      <a href="https://www.garanteprivacy.it/" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
+  </main>
+
+  <footer class="piede" id="piede"></footer>
+</div>
+
+<script src="static/comune.js"></script>
+<script>
+  disegnaTestata();
+</script>
+</body>
+</html>

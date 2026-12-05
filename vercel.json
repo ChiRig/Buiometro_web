@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/dati/:path*", "destination": "https://vwqrpwijdxynbdnpgonh.supabase.co/:path*" },
+    { "source": "/meteo/:path*", "destination": "https://api.open-meteo.com/:path*" }
+  ]
+}

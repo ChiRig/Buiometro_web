@@ -307,3 +307,8 @@ h2 { font-size: 27px; }
   .buio-valore { font-size: 84px; }
   .cielo { grid-template-columns: 1fr; }
 }
+
+/* ---------- pagine di solo testo (Privacy) ---------- */
+.testo-lungo { max-width: 68ch; }
+.testo-lungo h2 { margin-top: 36px; font-size: 23px; }
+.testo-lungo li { margin-bottom: 8px; }

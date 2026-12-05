@@ -4,12 +4,12 @@
 <title>Storico delle misure dei buiometri</title>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="static/apple-touch-icon.png">
+<link rel="stylesheet" href="static/font/font.css">
 <link rel="stylesheet" href="static/stile.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<script src="static/lib/supabase.js"></script>
+<script src="static/lib/suncalc.js"></script>
 <script>
   // Versione giorno o notte: quella scelta col pulsante, altrimenti in base al sole su Genova
   (function () {
@@ -19,7 +19,7 @@
     document.documentElement.dataset.tema = tema;
   })();
 </script>
-<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<script src="static/lib/plotly.min.js"></script>
 </head>
 <body>
 <div class="pagina">

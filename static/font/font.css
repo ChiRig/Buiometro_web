@@ -1,0 +1,7 @@
+/* Font ospitati sul sito (non da Google), licenza SIL Open Font License */
+@font-face { font-family: 'Zilla Slab'; font-weight: 400; font-display: swap; src: url(zilla-slab-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Zilla Slab'; font-weight: 600; font-display: swap; src: url(zilla-slab-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Zilla Slab'; font-weight: 700; font-display: swap; src: url(zilla-slab-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 400; font-display: swap; src: url(nunito-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 600; font-display: swap; src: url(nunito-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 700; font-display: swap; src: url(nunito-latin-700-normal.woff2) format('woff2'); }

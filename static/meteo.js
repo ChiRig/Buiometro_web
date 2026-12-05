@@ -37,7 +37,7 @@ function giudizioNotte(nuvole) {
 }
 
 async function caricaMeteo(st) {
-  const url = "https://api.open-meteo.com/v1/forecast" +
+  const url = METEO_URL + "/v1/forecast" +
     `?latitude=${st.lat}&longitude=${st.lon}` +
     "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day" +
     "&hourly=temperature_2m,precipitation,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code,is_day" +
