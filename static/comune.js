@@ -20,6 +20,7 @@ const PAGINE = [
   ["index.html", "Stanotte"],
   ["cielo.html", "Cosa vede il buiometro"],
   ["storico.html", "Storico"],
+  ["ospita.html", "Ospita un buiometro"],
   // ["mappa-inquinamento.html", "Mappa dell'inquinamento luminoso"],  // tolta dal menu per ora
 ];
 // -----------------------

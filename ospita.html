@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<title>Ospita un buiometro: Buiometri Astrobricchi</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="static/apple-touch-icon.png">
+<link rel="stylesheet" href="static/font/font.css">
+<link rel="stylesheet" href="static/stile.css">
+<script src="static/lib/supabase.js"></script>
+<script src="static/lib/suncalc.js"></script>
+<script>
+  (function () {
+    let tema = null;
+    try { tema = localStorage.getItem("tema"); } catch (e) {}
+    if (!tema) tema = SunCalc.getPosition(new Date(), 44.41, 8.93).altitude > 0 ? "giorno" : "notte";
+    document.documentElement.dataset.tema = tema;
+  })();
+</script>
+</head>
+<body>
+<div class="pagina">
+  <header id="testata"></header>
+
+  <main class="testo-lungo">
+    <h1>Ospita un buiometro</h1>
+    <p class="nota">Un rifugio, un parco, una scuola, un osservatorio o un comune possono entrare nella rete
+      e misurare ogni notte quanto è buio il proprio cielo.</p>
+
+    <h2>Perché averne uno</h2>
+    <ul>
+      <li>Sai quanto è buio il tuo cielo, notte per notte, con un numero confrontabile con quello di altri luoghi.</li>
+      <li>I dati sono pubblici su questo sito, con la pagina della tua centralina, il meteo e il cielo visto dal buiometro.</li>
+      <li>Per un rifugio o un parco, un cielo buio misurato è un motivo in più per venire a guardare le stelle.</li>
+      <li>Per una scuola è un piccolo laboratorio: si parla di stelle, di luce e di come illuminiamo le nostre città.</li>
+      <li>Nel tempo si vede l'effetto di nuove illuminazioni o di interventi per ridurre la luce dispersa.</li>
+    </ul>
+
+    <h2>Come funziona</h2>
+    <p>Il buiometro è uno Sky Quality Meter: un sensore di luce che guarda dritto verso lo zenit,
+      collegato a un piccolo computer. Dal tramonto all'alba misura la luminosità del cielo ogni cinque minuti
+      e manda i dati al sito. Di giorno resta a riposo.</p>
+
+    <h2>Cosa serve</h2>
+    <ul>
+      <li>Un punto con il cielo libero sopra: un tetto, un palo o un balcone, senza alberi o tettoie sopra il sensore.</li>
+      <li>Lontano da lampioni, fari e insegne che illuminano direttamente il sensore.</li>
+      <li>Una presa di corrente vicina. Dove non c'è, si può valutare un pannello solare.</li>
+      <li>Una connessione internet: il Wi-Fi della struttura oppure una piccola chiavetta con SIM dati.</li>
+    </ul>
+
+    <h2>Cosa facciamo noi</h2>
+    <ul>
+      <li>Scegliamo insieme il punto migliore e installiamo la centralina.</li>
+      <li>La configuriamo e la controlliamo da remoto.</li>
+      <li>Creiamo la pagina della centralina su questo sito.</li>
+    </ul>
+
+    <h2>Le centraline attive</h2>
+    <p>Oggi la rete ha due centraline: <a href="index.html?stazione=crocefieschi">Crocefieschi</a>
+      e l'<a href="index.html?stazione=oag">Osservatorio Astronomico di Genova a Sestri Ponente</a>.</p>
+
+    <h2>Scrivici</h2>
+    <p>Raccontaci dove vorresti mettere il buiometro: scrivi a
+      <a href="mailto:info@mediamontagna.it?subject=Vorrei%20un%20buiometro">[EMAIL]</a>
+      oppure mandaci un messaggio su Instagram.</p>
+  </main>
+
+  <footer class="piede" id="piede"></footer>
+</div>
+
+<script src="static/comune.js"></script>
+<script>
+  disegnaTestata();
+</script>
+</body>
+</html>
