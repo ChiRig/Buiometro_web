@@ -16,6 +16,8 @@ const cielo = {
   zoom: false,           // false = tutto il cielo, true = solo attorno allo zenit
   hour: null,            // ora mostrata (numero, 17 = 17:00 ... 30 = 06:00 del giorno dopo)
   orizzonte: null,       // profilo delle montagne: {passo, altezze} (da tools/make_orizzonte.py)
+  cupole: null,          // cupole di luce delle citta': {passo, cupole} (da tools/make_cupole.py)
+  sfondo: null,          // disegno del fondo cielo gia' calcolato (si rifa' solo se cambia qualcosa)
 };
 
 // Campo di vista dell'SQM-LU: sensibilita' dimezzata a ~10 gradi dallo zenit,
@@ -111,6 +113,13 @@ async function updateSkyStation(station) {
     const r = await fetch(`static/orizzonte_${station.id}.json`);
     if (r.ok) cielo.orizzonte = await r.json();
   } catch (e) { /* nessun profilo: il cielo arriva fino all'orizzonte */ }
+
+  // Cupole di luce delle citta', calcolate dai dati VIIRS
+  cielo.cupole = null;
+  try {
+    const r = await fetch(`static/cupole_${station.id}.json`);
+    if (r.ok) cielo.cupole = await r.json();
+  } catch (e) { /* nessuna cupola: cielo uguale in tutte le direzioni */ }
   document.getElementById("sky-station").textContent = station.name;
 
   // Miglior misura (SQM piu' alto) della notte in corso o della notte scorsa
@@ -136,12 +145,84 @@ function montagne(az) {
   return altezze[Math.round(az / passo) % altezze.length];
 }
 
+// ------------------------------------------------------------------
+//  Luminosita' del cielo punto per punto (SIMULAZIONE INDICATIVA)
+//  Il valore SQM scelto vale allo zenit. Verso l'orizzonte il cielo si
+//  schiarisce perche' guardiamo attraverso piu' aria, e nelle direzioni
+//  delle citta' (cupole calcolate da VIIRS) si schiarisce ancora di piu'.
+//  Si lavora in "luce" lineare: 1 = cielo naturale da 22 mag/arcsec².
+// ------------------------------------------------------------------
+const SQM_NATURALE = 22.0;
+const FORZA_CUPOLE = 4;      // cupola all'orizzonte rispetto alla luce artificiale allo zenit
+const ALTEZZA_CUPOLE = 12;   // gradi: quanto sale nel cielo una cupola
+const ESTINZIONE = 0.25;     // magnitudini perse dalle stelle per ogni "aria in piu'"
+
+function massaAria(alt) {
+  return Math.min(1 / Math.sin(Math.max(alt, 2) * Math.PI / 180), 8);
+}
+
+function cupola(az) {
+  if (!cielo.cupole) return 0.4;
+  const { passo, cupole } = cielo.cupole;
+  const x = ((az % 360) + 360) % 360 / passo;          // interpolazione tra due settori
+  const i = Math.floor(x) % cupole.length, j = (i + 1) % cupole.length;
+  return cupole[i] + (cupole[j] - cupole[i]) * (x - Math.floor(x));
+}
+
+// Restituisce {sqm, citta}: il valore SQM in quel punto del cielo e quanta della sua luce viene dalle cupole
+function cieloLocale(alt, az) {
+  const artificiale = Math.max(0, Math.pow(10, -0.4 * (cielo.sqm - SQM_NATURALE)) - 1);
+  const gradiente = 1 + 0.5 * (massaAria(alt) - 1);
+  const cupolaLuce = artificiale * FORZA_CUPOLE * cupola(az) * Math.exp(-Math.max(alt, 0) / ALTEZZA_CUPOLE);
+  const luce = (1 + artificiale) * gradiente + cupolaLuce;
+  return { sqm: SQM_NATURALE - 2.5 * Math.log10(luce), citta: cupolaLuce / luce };
+}
+
 // Colore del fondo cielo: piu' chiaro se l'SQM e' basso (cielo inquinato).
 function skyColor(sqm) {
   const t = Math.min(1, Math.max(0, (sqm - 17) / 5)); // 0 = citta', 1 = buio perfetto
   const dark = [5, 8, 20], bright = [62, 74, 104];
   const c = bright.map((b, i) => Math.round(b + (dark[i] - b) * t));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+// Colore di un punto del cielo: piu' chiaro dove l'SQM e' basso, piu' caldo dentro le cupole
+function coloreLocale(sqm, citta) {
+  const t = Math.min(1, Math.max(0, (sqm - 16.5) / 5.5));   // 0 = citta', 1 = buio perfetto
+  const buio = [5, 8, 20], chiaro = [70, 82, 112], caldo = [128, 104, 82];
+  const w = Math.min(1, citta * 1.3);
+  return buio.map((b, i) => {
+    const c = chiaro[i] + (caldo[i] - chiaro[i]) * w;
+    return Math.round(c + (b - c) * t);
+  });
+}
+
+// Disegna il fondo cielo in una piccola immagine (poi ingrandita), solo quando cambia qualcosa
+function fondoCielo(maxZ) {
+  const N = 240;
+  const chiave = [cielo.station.id, cielo.sqm, maxZ, cielo.cupole ? 1 : 0].join("|");
+  if (cielo.sfondo && cielo.sfondo.chiave === chiave) return cielo.sfondo.img;
+  const img = document.createElement("canvas");
+  img.width = N; img.height = N;
+  const g = img.getContext("2d");
+  const dati = g.createImageData(N, N);
+  const c = N / 2;
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const dx = x + 0.5 - c, dy = y + 0.5 - c;
+      const r = Math.hypot(dx, dy) / c;              // 0 = zenit, 1 = bordo del disegno
+      if (r > 1.01) continue;
+      const alt = 90 - r * maxZ;
+      const az = (Math.atan2(-dx, -dy) * 180 / Math.PI + 360) % 360;   // Nord in alto, Est a sinistra
+      const loc = cieloLocale(alt, az);
+      const [R, G, B] = coloreLocale(loc.sqm, loc.citta);
+      const k = (y * N + x) * 4;
+      dati.data[k] = R; dati.data[k + 1] = G; dati.data[k + 2] = B; dati.data[k + 3] = 255;
+    }
+  }
+  g.putImageData(dati, 0, 0);
+  cielo.sfondo = { chiave, img };
+  return img;
 }
 
 function drawSky() {
@@ -180,9 +261,9 @@ function drawSky() {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, 2 * Math.PI);
-  ctx.fillStyle = skyColor(cielo.sqm);
-  ctx.fill();
   ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(fondoCielo(maxZ), cx - R, cy - R, 2 * R, 2 * R);
 
   // cerchi di altezza (30 e 60 gradi)
   ctx.strokeStyle = "rgba(255,255,255,0.12)";
@@ -221,6 +302,9 @@ function drawSky() {
     if (mag > nelm) return;
     const p = toAltAz(ra, dec, lst, lat);
     if (p.alt <= montagne(p.az)) return;   // sotto l'orizzonte o dietro una montagna
+    // vicino all'orizzonte e dentro le cupole di luce si vedono meno stelle
+    const magVista = mag + ESTINZIONE * (massaAria(p.alt) - 1);
+    if (magVista > nelmFromSqm(cieloLocale(p.alt, p.az).sqm)) return;
     visible++;
     const q = project(p.alt, p.az);
     const rad = Math.max(0.6, (3.2 - 0.45 * mag) * magScale);
