@@ -45,7 +45,7 @@ function disegnaTestata() {
 
   document.getElementById("testata").innerHTML = `
     <div class="testata">
-      <a class="marchio" href="index.html">Buiometri Astrobricchi</a>
+      <a class="marchio" href="index.html"><img src="static/logo-simbolo.svg" alt="" width="48" height="48">Buiometri Astrobricchi</a>
       <div class="social">${social}<button class="tema" id="tema"></button></div>
     </div>
     <nav class="menu">${menu}</nav>`;

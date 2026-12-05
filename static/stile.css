@@ -61,7 +61,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px 24px;
   padding: 28px 0 10px;
 }
@@ -72,7 +72,12 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   color: var(--luna);
   text-decoration: none;
   letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
 }
+/* il simbolo del buiometro: un anello sottile lo stacca dallo sfondo scuro */
+.marchio img { border-radius: 50%; box-shadow: 0 0 0 2px var(--linea); }
 .social { display: flex; gap: 16px; font-size: 15px; align-items: center; }
 .tema {
   font: 18px/1 var(--testo);
