@@ -291,6 +291,25 @@ h2 { font-size: 27px; }
 .legenda { margin-top: 16px; font-size: 14.5px; color: var(--nebbia); }
 .legenda .rosso { color: #ff7a6e; font-weight: 700; }
 
+/* ---------- Storico: numeri e satellite ---------- */
+[hidden] { display: none !important; }
+.spazio { margin-top: 20px; }
+.nota.piccola { font-size: 14px; margin-bottom: 0; }
+.dato small { display: block; color: var(--nebbia); font-size: 14px; }
+
+/* ---------- pagina "Dal satellite" ---------- */
+#mappa-satellite { height: 520px; border-radius: 10px; }
+#mappa-satellite.leaflet-container { background: var(--notte-2); font-family: var(--testo); cursor: crosshair; }
+.livelli { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.livelli button[aria-pressed="true"] { background: var(--ulivo); border-color: var(--ulivo); color: var(--notte); }
+.scala-mappa { margin-top: 12px; }
+.scala-mappa-barra { height: 14px; border-radius: 7px; }
+.scala-mappa .scala-etichette { font-size: 13.5px; }
+.lettura { margin: 12px 0 0; min-height: 1.6em; }
+.lettura strong { color: var(--stella); font-family: var(--titoli); font-size: 20px; }
+.passi { max-width: 68ch; padding-left: 22px; }
+.passi li { margin-bottom: 10px; }
+
 /* ---------- piede ---------- */
 .piede {
   margin-top: 72px;
@@ -312,6 +331,7 @@ h2 { font-size: 27px; }
   .buio { grid-template-columns: 1fr; }
   .buio-valore { font-size: 84px; }
   .cielo { grid-template-columns: 1fr; }
+  #mappa-satellite { height: 320px; }
 }
 
 /* ---------- pagine di solo testo (Privacy) ---------- */

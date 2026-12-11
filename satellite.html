@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<title>Il cielo visto dal satellite</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="static/apple-touch-icon.png">
+<link rel="stylesheet" href="static/font/font.css">
+<link rel="stylesheet" href="static/stile.css">
+<script src="static/lib/supabase.js"></script>
+<script src="static/lib/suncalc.js"></script>
+<script>
+  // Versione giorno o notte: quella scelta col pulsante, altrimenti in base al sole su Genova
+  (function () {
+    let tema = null;
+    try { tema = localStorage.getItem("tema"); } catch (e) {}
+    if (!tema) tema = SunCalc.getPosition(new Date(), 44.41, 8.93).altitude > 0 ? "giorno" : "notte";
+    document.documentElement.dataset.tema = tema;
+  })();
+</script>
+<link rel="stylesheet" href="static/lib/leaflet.css">
+<script src="static/lib/leaflet.js"></script>
+<script src="static/lib/plotly.min.js"></script>
+</head>
+<body>
+<div class="pagina">
+  <header id="testata"></header>
+
+  <main>
+    <div class="stazioni" id="stazioni"></div>
+    <p class="dove" id="dove"></p>
+
+    <h1>Il cielo visto dal satellite</h1>
+    <p class="nota">Ogni notte il satellite VIIRS fotografa la luce che dalle città sale verso l'alto.
+      Partendo da quella luce stimiamo quanto è buio il cielo in tutta la Liguria, e controlliamo
+      la stima con le misure fatte da terra. Tocca la mappa per leggere il valore di un punto.</p>
+
+    <div class="riquadro">
+      <div class="livelli">
+        <button class="bottone-chiaro" data-livello="stima">Buio del cielo stimato</button>
+        <button class="bottone-chiaro" data-livello="viirs">Luce vista dal satellite</button>
+      </div>
+      <div id="mappa-satellite"></div>
+
+      <div class="scala-mappa" id="scala-stima">
+        <div class="scala-mappa-barra" id="barra-stima"></div>
+        <div class="scala-etichette"><span>17 città</span><span>18</span><span>19</span><span>20</span><span>21</span><span>21,9 cielo naturale</span></div>
+      </div>
+      <div class="scala-mappa" id="scala-viirs" hidden>
+        <div class="scala-mappa-barra" id="barra-viirs"></div>
+        <div class="scala-etichette"><span>0,3</span><span>3</span><span>30</span><span>300 nW/cm²·sr</span></div>
+      </div>
+      <p class="lettura" id="lettura"></p>
+    </div>
+
+    <section class="blocco">
+      <h2>Come stimiamo il buio</h2>
+      <ol class="passi">
+        <li>Il satellite VIIRS passa sopra l'Italia ogni notte verso l'una e mezza. Usiamo la media
+          di tutto il <span class="anno-viirs"></span>, senza Luna e senza nuvole, preparata dall'Earth Observation Group.</li>
+        <li>Per ogni punto sommiamo la luce di tutti i paesi e le città entro 100 km, pesata con la distanza:
+          la stessa città conta circa 300 volte di più a 10 km che a 100 km.</li>
+        <li>Trasformiamo quella luce in buio del cielo, in mag/arcsec² come i buiometri. Serve un solo numero di taratura:
+          lo scegliamo in modo che la stima si avvicini il più possibile alle misure fatte da terra.</li>
+      </ol>
+    </section>
+
+    <section class="blocco">
+      <h2>Stima e misure a confronto</h2>
+      <p class="nota">Ogni punto è una misura fatta con l'SQM portatile durante le uscite Astrobricchi. Quando le centraline
+        avranno abbastanza notti serene, entreranno anche i loro valori tipici. Più i punti stanno vicini alla diagonale,
+        più la stima è buona.</p>
+      <div class="riquadro">
+        <div class="grafico" id="grafico-taratura" style="height:420px;"></div>
+        <p class="nota piccola" id="numeri-taratura"></p>
+      </div>
+    </section>
+
+    <section class="blocco">
+      <h2>Cosa il satellite non vede</h2>
+      <ul class="passi">
+        <li><strong>La luce blu dei LED.</strong> Il sensore di VIIRS non vede il blu: dove i lampioni sono passati
+          ai LED bianchi la luce misurata cala, anche se il cielo non diventa più buio.</li>
+        <li><strong>La luce che va solo di lato.</strong> Il satellite guarda dall'alto: una lampada ben schermata,
+          che illumina solo la strada, si vede poco ma sporca poco anche il cielo.</li>
+        <li><strong>La notte che trovi tu.</strong> La mappa è una media di un anno intero. Una sera di foschia o con la Luna
+          il cielo è più chiaro; dopo una perturbazione, con l'aria pulita, può essere più buio.</li>
+      </ul>
+      <p class="nota">Dati VIIRS: Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.
+        Il modello è semplice e indicativo: per conoscere il cielo di un posto, la misura da terra resta il riferimento.</p>
+    </section>
+  </main>
+
+  <footer class="piede" id="piede"></footer>
+</div>
+
+<script src="static/comune.js"></script>
+<script src="static/satellite.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "05071c2acc094e6e8f59a78a204933e8"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

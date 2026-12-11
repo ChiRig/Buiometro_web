@@ -41,29 +41,36 @@
       </div>
       <div class="grafico" id="grafico-storico" style="height:440px;"></div>
     </div>
+
+    <section class="blocco">
+      <h2 id="titolo-numeri">Il cielo in numeri</h2>
+      <p class="nota" id="nota-numeri"></p>
+      <div class="dati" id="dati-numeri"></div>
+      <div class="riquadro spazio" id="riquadro-serene" hidden>
+        <p class="nota" id="testo-serene"></p>
+        <div class="grafico" id="grafico-serene" style="height:220px;"></div>
+        <p class="nota piccola">Nuvolosità dal modello ERA5 (Copernicus), tramite Open-Meteo: è una stima su un'area di circa 25 km.</p>
+      </div>
+    </section>
+
+    <section class="blocco">
+      <h2>Dal satellite</h2>
+      <p class="nota" id="nota-satellite"></p>
+      <div class="dati" id="dati-satellite"></div>
+      <div class="riquadro spazio" id="riquadro-viirs">
+        <div class="grafico" id="grafico-viirs" style="height:240px;"></div>
+        <p class="nota piccola">I LED bianchi emettono molta luce blu, che il satellite non vede: quando una zona passa ai LED
+          la luce misurata può calare anche se il cielo non è più buio.
+          <a href="satellite.html">Come stimiamo il buio dai dati del satellite</a>.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="piede" id="piede"></footer>
 </div>
 
 <script src="static/comune.js"></script>
-<script>
-  const oggi = new Date();
-  const settimanaFa = new Date(Date.now() - 7 * 86400000);
-  document.getElementById("a").value = oggi.toISOString().slice(0, 10);
-  document.getElementById("da").value = settimanaFa.toISOString().slice(0, 10);
-
-  async function mostraStorico() {
-    const da = document.getElementById("da").value;
-    const a = document.getElementById("a").value;
-    if (!da || !a || !stazione) return;
-    const righe = await graficoSQM("grafico-storico", stazione, da, a + "T23:59:59");
-    document.getElementById("conteggio").textContent = righe.length + " misure";
-  }
-
-  document.getElementById("mostra").addEventListener("click", mostraStorico);
-  avviaPagina(mostraStorico);
-</script>
+<script src="static/storico.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "05071c2acc094e6e8f59a78a204933e8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

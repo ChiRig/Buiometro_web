@@ -198,15 +198,6 @@
     "landscape_image": "landscapes/monte-cornua.png"
   },
   {
-    "id": "casa",
-    "nome": "Casa",
-    "lat": 44.393387,
-    "lon": 8.97469,
-    "sqm": 17.82,
-    "bortle": 9,
-    "landscape_image": "landscapes/casa.png"
-  },
-  {
     "id": "monte-proventino",
     "nome": "Monte Proventino",
     "lat": 44.5653366,
