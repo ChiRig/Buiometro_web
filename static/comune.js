@@ -24,6 +24,10 @@ const PAGINE = [
   ["ospita.html", "Ospita un buiometro"],
   // ["mappa-inquinamento.html", "Mappa dell'inquinamento luminoso"],  // tolta dal menu per ora
 ];
+// Avvisi per le centraline (per toglierne uno basta cancellare la riga)
+const AVVISI = {
+  crocefieschi: "Centralina in prova: per ora è montata sotto un lampione, quindi misura un cielo più chiaro di quello vero di Crocefieschi.",
+};
 // -----------------------
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -128,6 +132,16 @@ function aggiornaPulsanti() {
     dove.textContent =
       (stazione.elevation_m ? `${stazione.elevation_m} m di quota, ` : "") +
       `${stazione.lat.toFixed(3)}° N, ${stazione.lon.toFixed(3)}° E`;
+    // avviso sotto la posizione, se la centralina ne ha uno
+    let avviso = document.getElementById("avviso");
+    if (!avviso) {
+      avviso = document.createElement("p");
+      avviso.id = "avviso";
+      avviso.className = "avviso";
+      dove.after(avviso);
+    }
+    avviso.textContent = AVVISI[stazione.id] || "";
+    avviso.hidden = !AVVISI[stazione.id];
   }
   // tiene la centralina scelta anche nei link del menu
   document.querySelectorAll(".menu a").forEach(a => {

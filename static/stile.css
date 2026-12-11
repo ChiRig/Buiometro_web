@@ -130,6 +130,15 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   border-color: var(--ulivo);
 }
 .dove { color: var(--nebbia); font-size: 15px; margin: 0; }
+.avviso {
+  margin: 10px 0 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--stella);
+  background: var(--notte-2);
+  border-radius: 0 8px 8px 0;
+  font-size: 15px;
+  max-width: 68ch;
+}
 
 /* ---------- titoli e blocchi ---------- */
 h1, h2 {

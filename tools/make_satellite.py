@@ -53,6 +53,7 @@ NATURALE = 21.9           # buio del cielo naturale, senza luce artificiale (mag
 ESPONENTI = [2.0, 2.5, 3.0]   # valori di p da provare
 RIDUCI = 4                # la griglia per i clic sul sito ha un punto ogni 4 pixel (~1.8 km)
 PRIVATI = {"casa"}        # punti usati nella calibrazione ma senza coordinate sul sito
+IN_PROVA = {"crocefieschi"}   # centraline da non usare nella taratura (es. sotto un lampione)
 
 LAT0 = (MAPPA["sud"] + MAPPA["nord"]) / 2
 KM_LAT = 111.0
@@ -134,7 +135,7 @@ misure = [dict(id=p["id"], nome=p["nome"].strip(), lat=p["lat"], lon=p["lon"],
                sqm=p["sqm"], tipo="portatile") for p in punti]
 for sid, nome, lat, lon in STAZIONI:
     f = f"static/statistiche_{sid}.json"
-    if os.path.exists(f):
+    if sid not in IN_PROVA and os.path.exists(f):
         st = json.load(open(f))
         if st.get("tipico"):
             misure.append(dict(id=sid, nome=nome, lat=lat, lon=lon, sqm=st["tipico"], tipo="centralina"))
