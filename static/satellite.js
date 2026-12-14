@@ -130,6 +130,8 @@ function scriviNumeri() {
     `Con ${n} misure la stima sbaglia in media di ${dati.scarto.toFixed(2)} magnitudini. ` +
     `Dati VIIRS del ${dati.anno}.`;
   document.querySelectorAll(".anno-viirs").forEach(e => { e.textContent = dati.anno; });
+  // quanto conta di piu' una citta' a 10 km rispetto a 100 km, con l'esponente scelto dalla taratura
+  document.querySelectorAll(".volte").forEach(e => { e.textContent = Math.round(Math.pow(10, dati.esponente)); });
 }
 
 async function aggiorna(st) {

@@ -7,7 +7,7 @@ Cosa fa:
  1. Per ogni anno dal 2012 legge un ritaglio dei file VIIRS annuali (Liguria + 100 km).
  2. Calcola la "luce che arriva" in ogni punto: somma della radianza dei pixel
     entro 100 km, pesata con la distanza alla -p (legge di Walker, p ~ 2.5).
- 3. Calibra il modello con le misure SQM (punti di static/points.json e, se ci sono,
+ 3. Calibra il modello con le misure SQM (punti Astrobricchi in all_rad_general.csv e, se ci sono,
     i valori tipici delle centraline in static/statistiche_<id>.json):
         SQM stimato = -2.5 * log10( 10^(-0.4 * NATURALE) + k * luce )
     sceglie k (e prova alcuni valori di p) in modo da ridurre lo scarto con le misure.
@@ -22,6 +22,7 @@ Si lancia dalla cartella del sito:
 Va rilanciato quando esce un nuovo anno VIIRS o dopo make_statistiche.py.
 """
 import glob
+import csv
 import json
 import math
 import os
@@ -52,6 +53,8 @@ D0_KM = 1.0               # sotto questa distanza la luce non cresce piu' (evita
 NATURALE = 21.9           # buio del cielo naturale, senza luce artificiale (mag/arcsec2)
 ESPONENTI = [2.0, 2.5, 3.0]   # valori di p da provare
 RIDUCI = 4                # la griglia per i clic sul sito ha un punto ogni 4 pixel (~1.8 km)
+# misure con l'SQM portatile (cartella Astrobricchi, accanto a SitoWeb)
+FILE_MISURE = "../../Astrobricchi/Punti_Astrobricchi/all_rad_general.csv"
 PRIVATI = {"casa"}        # punti usati nella calibrazione ma senza coordinate sul sito
 IN_PROVA = {"crocefieschi"}   # centraline da non usare nella taratura (es. sotto un lampione)
 
@@ -130,9 +133,15 @@ def miglior_k(luce_val, misure):
 
 
 # ---------------------------------------------------------------- misure SQM
-punti = json.load(open("static/points.json"))
-misure = [dict(id=p["id"], nome=p["nome"].strip(), lat=p["lat"], lon=p["lon"],
-               sqm=p["sqm"], tipo="portatile") for p in punti]
+misure = []
+with open(FILE_MISURE, newline="", encoding="utf-8") as f:
+    for r in csv.DictReader(f):
+        sqm = float(r["SQM"])
+        if sqm > 30:          # 9999 = punto senza misura
+            continue
+        nome = r["nome"].strip()
+        misure.append(dict(id=nome.lower(), nome=nome, lat=float(r["lat"]), lon=float(r["lon"]),
+                           sqm=sqm, tipo="portatile"))
 for sid, nome, lat, lon in STAZIONI:
     f = f"static/statistiche_{sid}.json"
     if sid not in IN_PROVA and os.path.exists(f):

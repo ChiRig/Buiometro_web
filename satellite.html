@@ -60,7 +60,7 @@
         <li>Il satellite VIIRS passa sopra l'Italia ogni notte verso l'una e mezza. Usiamo la media
           di tutto il <span class="anno-viirs"></span>, senza Luna e senza nuvole, preparata dall'Earth Observation Group.</li>
         <li>Per ogni punto sommiamo la luce di tutti i paesi e le città entro 100 km, pesata con la distanza:
-          la stessa città conta circa 300 volte di più a 10 km che a 100 km.</li>
+          la stessa città conta circa <span class="volte"></span> volte di più a 10 km che a 100 km.</li>
         <li>Trasformiamo quella luce in buio del cielo, in mag/arcsec² come i buiometri. Serve un solo numero di taratura:
           lo scegliamo in modo che la stima si avvicini il più possibile alle misure fatte da terra.</li>
       </ol>
@@ -68,9 +68,8 @@
 
     <section class="blocco">
       <h2>Stima e misure a confronto</h2>
-      <p class="nota">Ogni punto è una misura fatta con l'SQM portatile durante le uscite Astrobricchi. Quando le centraline
-        avranno abbastanza notti serene, entreranno anche i loro valori tipici. Più i punti stanno vicini alla diagonale,
-        più la stima è buona.</p>
+      <p class="nota">Ogni punto è una misura fatta con l'SQM portatile durante le uscite Astrobricchi; i rombi gialli sono
+        i valori tipici dei buiometri. Più i punti stanno vicini alla diagonale, più la stima è buona.</p>
       <div class="riquadro">
         <div class="grafico" id="grafico-taratura" style="height:420px;"></div>
         <p class="nota piccola" id="numeri-taratura"></p>
